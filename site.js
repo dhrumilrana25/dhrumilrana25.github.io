@@ -61,42 +61,20 @@ const motion = get('#motion');
 const systems = [
   {
     id: 'memory', camera: [.435,-.70,.278,1],
-    alt: poster.alt,
-    steps: [
-      ['Source message','“Call me Sam.”','Memory check','The name matches the message.','Next reply','“Hi, Sam.”','Correct name','Forget name'],
-      ['Newer message','“Actually, I go by Ari.”','Memory check','Ari replaces Sam for this person.','Next reply','“Hi, Ari.”','Forget name'],
-      ['Newer message','“Please forget my name.”','Memory check','Neither name is available for recall.','Next reply','“Hi there.”']
-    ]
+    alt: poster.alt
   },
   {
     id: 'mcp', camera: [.53,-.65,.282,2.3],
-    alt: 'Four clients route requests to the permission check at the center of the MCP server',
-    steps: [
-      ['Proposed action','“Your report is ready.”','Permission check','The client can draft a reply. Sending requires review.','Decision','Waiting for a person','Approve draft','Decline'],
-      ['Reviewed draft','“Your report is ready.”','Permission check','Approval recorded for this draft.','Decision','Ready for delivery'],
-      ['Reviewed draft','“Your report is ready.”','Permission check','The reviewer declined this draft.','Decision','Send blocked']
-    ]
+    alt: 'Four clients route requests to the permission check at the center of the MCP server'
   },
   {
     id: 'delivery', camera: [.46,.82,.276,.15],
-    alt: 'Queued envelopes move through a delivery check and turn green after confirmation',
-    steps: [
-      ['Message 024','The worker timed out.','Delivery check','The provider may have accepted the message.','Queue','Waiting for evidence','Check receipt','No receipt'],
-      ['Message 024','The worker retries the job.','Delivery check','The provider already confirmed this message.','Queue','Duplicate blocked'],
-      ['Message 024','The receipt is still missing.','Delivery check','A timeout alone cannot tell us whether it arrived.','Queue','Retry on hold','Check again']
-    ]
+    alt: 'Queued envelopes move through a delivery check and turn green after confirmation'
   }
 ];
 let scene = 0, step = 0, changeModel = () => {}, requestDraw = () => {};
 const expand=get('#expand');
 const heads=['Conversation memory','MCP server','Message delivery'];
-const cues=[
-  ['Source → Match → Verify','Correction applied','Name removed from recall'],
-  ['Approval required','Approved · Gate open','Declined · Gate locked'],
-  ['Check for a receipt','Receipt found · Retry blocked','Receipt missing · Queue held']
-];
-const lab=get('.lab'), primary=get('.step'), alternate=get('.alt'), reset=get('.reset');
-const buttons = document.querySelectorAll('[data-scene]');
 // Attach the two annotations to the same world coordinates as the WebGL geometry.
 const callouts = [...document.querySelectorAll('.leaders g')].map(group => ({
   label: group.querySelector('text'), dot: group.querySelector('circle'), line: group.querySelector('path')
@@ -134,76 +112,129 @@ function trackParts(pitch,yaw,roll,t,zoom,reveal,held,detail) {
 }
 
 
-function updateExample(focus=false) {
+const lab=get('.lab'), reset=get('.reset'), actions=get('.lab-actions');
+const buttons=document.querySelectorAll('[data-scene]');
+const simulation=replyScenario();
+const modelLink=get('.readout');
+const inspect=get('.inspect');
+const tryLabels=['Try memory','Review a draft','Test a retry'];
+function example(){
+  const {revision,preferred,edited,approved,declined,status,draft,sample}=simulation.state();
+  const draftNo='Draft '+String(revision).padStart(2,'0');
+  if(scene===0){
+    const forgotten=preferred===null, changed=preferred==='Ari';
+    return {
+      phase:forgotten?2:changed?1:0,
+      actor:'Customer',icon:'C',
+      message:forgotten?'Please forget my name.':changed?'Actually, I go by Ari.':'Call me Sam.',
+      check:'Memory lookup',
+      evidence:forgotten?'Name excluded from recall. The reply uses a neutral greeting.':changed?'The newer source confirms Ari. The older match for Sam is out of date.':'Sam matches the latest message in this conversation.',
+      label:draftNo, result:draft,
+      options:[...(!changed&&!forgotten?[['correct','Correct name']]:[]),...(!forgotten?[['forget','Forget name']]:[]),['review','Review draft']]
+    };
+  }
+  if(scene===1){
+    return {
+      phase:declined?2:approved?1:0,actor:draftNo,icon:'AI',message:draft,
+      check:'MCP permission check',
+      evidence:declined?'The reviewer declined this draft.':approved?'The reviewer approved this exact version.':edited||revision>1?'This version needs a new review. An earlier approval cannot carry over.':'The AI can draft a reply. Only a reviewer can authorize sending it.',
+      label:'Decision',result:declined?'Send blocked':approved?'Ready for delivery':'Approval required',
+      options:approved?[['deliver',status==='draft'?'Simulate timeout':'View delivery'],['edit','Edit draft']]:declined?[['edit','Revise draft']]:[['approve','Approve draft'],['decline','Decline'],['edit','Edit draft']]
+    };
+  }
+  if (!approved || status==='draft') return {
+    phase:declined?2:0, actor:draftNo,icon:'AI',message:draft,check:'Before delivery',
+    evidence:approved?'The approved draft is ready to enter the delivery queue.':'The worker needs approval for this draft before it can start a delivery attempt.',
+    label:'Worker',result:approved?'Ready for delivery':declined?'Send blocked':'Waiting for approval',
+    options:approved?[['deliver','Simulate timeout']]:[['review','Review draft']]
+  };
+  const confirmed=status==='confirmed', missing=status==='waiting';
+  return {
+    phase:confirmed?1:missing?2:0,actor:sample?'Preapproved example · Worker timeout':'Worker timeout · '+draftNo,icon:'01',message:draft,
+    check:'Receipt lookup',
+    evidence:confirmed?'The provider confirmed the original message. The worker skipped the retry.':missing?'Still no receipt. The worker holds this job to avoid sending a second copy.':'The connection closed before the worker got a response. The provider may have accepted this message.',
+    label:'Queue',result:confirmed?'Duplicate blocked':missing?'Retry on hold':'Waiting for evidence',
+    options:confirmed?[['restart','Replay case']]:missing?[['receipt','Receipt arrives']]:[['missing','No receipt'],['receipt','Receipt found']]
+  };
+}
+function updateExample(focus=false){
+  const state=example();
+  step=state.phase;
   const [top,bottom]=componentNames[scene];
   callouts[0].label.textContent=top[step];
   callouts[1].label.textContent=bottom;
-  if (canvas.hidden) {
+  if(canvas.hidden){
     const [p,y,z,t]=systems[scene].camera;
     trackParts(p,y,scene===0?-.055:0,t,z,0,0,0);
   }
-  const state=systems[scene].steps[step];
   get('.model-no').textContent='0'+(scene+1)+' / 03';
   get('#system-name').textContent=heads[scene];
-  get('.readout span').textContent=cues[scene][step];
-  get('#viewer').dataset.phase=String(step);
+  modelLink.href='#'+systems[scene].id;
+  modelLink.querySelector('span').textContent=tryLabels[scene];
+  get('#viewer').dataset.phase=lab.dataset.phase=String(step);
   requestDraw();
-  lab.querySelectorAll('.trace div').forEach((row,i)=>{
-    row.firstChild.textContent=state[i*2];
-    row.lastChild.textContent=state[i*2+1];
-    if (!reduce.matches && row.animate && focus) row.animate(
-      [{opacity:.25,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
-      {duration:300,delay:i*70,fill:'backwards',easing:'ease-out'}
-    );
-  });
-  primary.hidden=!state[6];
-  primary.textContent=state[6] || '';
-  alternate.hidden=!state[7];
-  alternate.textContent=state[7] || '';
-  reset.hidden=!step;
-  if (focus && (!lab.contains(document.activeElement) || document.activeElement.hidden))
-    (primary.hidden ? reset : primary).focus({preventScroll:true});
+  const cells=['.ticket small','.avatar','.ticket p','.trace div:first-child b','.trace div:first-child span','.trace div:last-child b','.trace div:last-child span'];
+  [state.actor,state.icon,state.message,state.check,state.evidence,state.label,state.result].forEach((t,i)=>lab.querySelector(cells[i]).textContent=t);
+  actions.replaceChildren(...state.options.map(([key,text],i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent=text;
+    b.dataset.event=key;
+    if(!i)b.className='step';
+    return b;
+  }));
+  if(focus) {
+    actions.firstElementChild.focus({preventScroll:true});
+    if(!reduce.matches&&lab.animate)lab.querySelector('.lab-story').animate(
+      [{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:270,easing:'ease-out'});
+  }
 }
-function advance(next) {
-  step=next;
-  updateExample(true);
-}
-primary.onclick=()=>advance(scene===0 && step===1 ? 2 : 1);
-alternate.onclick=()=>advance(2);
-reset.onclick=()=>advance(0);
-function choose(id) {
+function choose(id,focus=false){
+  const switched=scene!==id;
   scene=id;
-  step=0;
   buttons.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.scene===id)));
   systems.forEach((s,i)=>{get('#about-'+s.id).hidden=i!==id});
   poster.src='assets/'+systems[id].id+'.webp';
   poster.alt=systems[id].alt;
   canvas.setAttribute('aria-label',poster.alt+'. Drag or use arrows to rotate. Home resets the view.');
-  updateExample();
-  changeModel();
+  updateExample(focus);
+  if(switched)changeModel();
 }
+function chapter(id,focus=false){
+  choose(id,focus);
+  history.replaceState(null,'','#'+systems[id].id);
+}
+reset.onclick=()=>{simulation.act('reset');chapter(0)};
+actions.onclick=e=>{
+  const key=e.target.closest('button')?.dataset.event;
+  if(!key)return;
+  if(key==='restart'){simulation.act('reset');chapter(0,true)}
+  else if(key==='review'){simulation.act('review');chapter(1,true)}
+  else if(key==='deliver'){simulation.act('timeout');chapter(2,true)}
+  else {simulation.act(key);updateExample(true)}
+};
 buttons.forEach(b=>b.onclick=()=>{
-  if (+b.dataset.scene===scene) return;
-  choose(+b.dataset.scene);
-  if (b.closest('.system-nav') || (!mobile.matches && get('#work').getBoundingClientRect().top < innerHeight*.5)) {
-    history.replaceState(null,'','#'+systems[scene].id);
-  } else if (systems.some(s=>location.hash==='#'+s.id)) {
-    history.replaceState(null,'','#viewer');
+  const id=+b.dataset.scene;
+  if(id===2)simulation.act('sample');
+  if(b.closest('.system-nav')) chapter(id);
+  else {
+    choose(id);
+    if(systems.some(s=>location.hash==='#'+s.id))history.replaceState(null,'','#viewer');
   }
 });
 get('.system-nav').hidden=caption.hidden=lab.hidden=false;
-function fromHash() {
+function fromHash(){
   const target=document.getElementById(location.hash.slice(1));
-  if (target && target.matches('details')) target.open=true;
+  if(target?.matches('details'))target.open=true;
   const id=systems.findIndex(s=>'#'+s.id===location.hash);
-  if(id>=0) {
+  if(id>=0){
+    if(id===2)simulation.act('sample');
     choose(id);
-    get('#work').scrollIntoView({behavior:'instant'});
   }
 }
 choose(0);
 fromHash();
-window.addEventListener('hashchange', fromHash);
+window.addEventListener('hashchange',fromHash);
 
 function startViewer() {
   const draw = renderer(canvas);
@@ -211,13 +242,23 @@ function startViewer() {
   let playing = !reduce.matches, visible = true, drag = null;
   let frame = 0, prev = 0, elapsed = 0, pitch = 0, yaw = 0, vx = 0, vy = 0;
   let targetX=0, targetY=0, opened=0, held=0, detail=0, exploded=false;
+  // Small camera movement follows the pointer. Keep a user's chosen orbit on drag.
+  let lookX=0,lookY=0,aimX=0,aimY=0;
+  const frameArea=get('#viewer');
+  frameArea.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse' || drag || !playing || reduce.matches)return;
+    const rect=frameArea.getBoundingClientRect();
+    aimX=((e.clientY-rect.top)/rect.height-.5)*.17;
+    aimY=(.5-(e.clientX-rect.left)/rect.width)*.29;
+  });
+  frameArea.addEventListener('pointerleave',()=>{aimX=aimY=0});
   let resolution=1.55, slow=0, loaded=0;
   const render = () => {
     const [x,y,s,offset] = systems[scene].camera;
     const reveal=playing && !reduce.matches ? Math.pow(Math.max(0,1-elapsed/1.08),3) : 0;
     const distance=1-.13*reveal-.14*detail;
-    const tilt=x+pitch+.036*Math.sin(elapsed*.55)-.15*detail;
-    const orbit=y+yaw+.195*Math.sin(elapsed*.31)-.40*reveal+.13*detail;
+    const tilt=x+lookX+pitch+.036*Math.sin(elapsed*.55)-.15*detail;
+    const orbit=y+lookY+yaw+.195*Math.sin(elapsed*.31)-.40*reveal+.13*detail;
     const roll=(scene===0?-.055:0)+.015*Math.sin(elapsed*.53);
     draw(scene,tilt,orbit,roll,elapsed+offset,s*distance,reveal,opened,held,detail);
     trackParts(tilt,orbit,roll,elapsed+offset,s*distance,reveal,held,detail);
@@ -239,6 +280,10 @@ function startViewer() {
     }
     prev=now;
     const damp=(a,b,k)=>!playing||reduce.matches||Math.abs(a-b)<.0001 ? b : a+(b-a)*(1-Math.exp(-k*dt));
+    if(playing && !drag){
+      lookX=damp(lookX,aimX,4.8);
+      lookY=damp(lookY,aimY,4.8);
+    }
     pitch=damp(pitch,targetX,drag?42:16);
     yaw=damp(yaw,targetY,drag?42:16);
     opened=damp(opened,step===1?1:0,7);
@@ -248,7 +293,7 @@ function startViewer() {
     if(playing) schedule();
   }
   requestDraw=schedule;
-  expand.hidden=get('.readout').hidden=false;
+  expand.hidden=false;
   expand.onclick=()=>{
     exploded=!exploded;
     expand.setAttribute('aria-pressed',String(exploded));
@@ -268,12 +313,15 @@ function startViewer() {
     playing = on;
     motion.setAttribute('aria-label', on ? 'Pause motion' : 'Play motion');
     motion.querySelector('use').setAttribute('href',on ? '#pause' : '#play');
-    if (!on) vx = vy = 0;
+    if (!on) {
+      vx=vy=aimX=aimY=0;
+      if(reduce.matches)lookX=lookY=0;
+    }
     get('#viewer').classList.toggle('still',!on);
     schedule();
   }
   function change() {
-    elapsed = pitch = yaw = vx = vy = targetX = targetY = 0;
+    aimX = aimY = lookX = lookY = elapsed = pitch = yaw = vx = vy = targetX = targetY = 0;
     opened=Number(step===1);
     held=Number(step===2);
     if (exploded) {
@@ -283,7 +331,11 @@ function startViewer() {
       expand.title='Expand model';
     }
     detail=0;
-    if (visible) render();
+    if (visible) {
+      render();
+      if(playing&&!reduce.matches && canvas.animate)
+        canvas.animate([{opacity:.5,filter:'brightness(1.35)'},{opacity:1,filter:'brightness(1)'}],{duration:330,easing:'ease-out'});
+    }
     schedule();
   }
   changeModel=change;
@@ -342,10 +394,10 @@ function startViewer() {
 }
 function fallback() {
   poster.hidden = false;
-  canvas.hidden = motion.hidden = expand.hidden = get('.readout').hidden = get('.hint').hidden = true;
+  canvas.hidden = motion.hidden = expand.hidden = get('.hint').hidden = true;
   changeModel=requestDraw=()=>{};
   updateExample();
-  document.querySelectorAll('.inspect').forEach(a=>a.firstChild.textContent='View diagram ');
+  inspect.firstChild.textContent='Explore the diagram ';
 }
 try { startViewer(); } catch { fallback(); }
 

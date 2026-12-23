@@ -15,9 +15,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/dr.svg" type="image/svg+xml">
   <link rel="preload" as="font" href="assets/manrope-bold.woff" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="style.css?v=career">
-  <script src="sculpture.js?v=career" defer></script>
-  <script src="site.js?v=career" defer></script>
+  <link rel="stylesheet" href="style.css?v=experience2">
+  <script src="sculpture.js?v=experience2" defer></script>
+  <script src="workflow.js?v=experience2" defer></script>
+  <script src="site.js?v=experience2" defer></script>
 </head>
 <body id="top">
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -36,10 +37,10 @@
     <div class="wrap bar">
       <a href="#top" aria-label="Dhrumil Rana home" class="mark"><img src="assets/dr.svg" width="51" height="34" alt="DR"></a>
       <nav id="navigation" aria-label="Main">
-        <a href="#experience">Experience</a><a href="#results">Impact</a><a href="#work">Systems</a><a href="#projects">Projects</a>
+        <a href="#experience">Experience</a><a href="#work">Case study</a><a href="#results">Impact</a><a href="#projects">Projects</a>
       </nav>
       <div class="actions">
-        <a class="resume" href="Dhrumil_Resume.pdf?v=20261223"><svg class="icon" aria-hidden="true"><use href="#document"/></svg> Résumé</a>
+        <a class="resume" href="Dhrumil_Resume.pdf?v=20261223b"><svg class="icon" aria-hidden="true"><use href="#document"/></svg> Résumé</a>
         <a class="button white" href="#contact">Get in touch <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation" hidden><span></span><span></span></button>
       </div>
@@ -52,14 +53,14 @@
           <div class="intro">
             <div class="availability"><i></i>Open to startup roles <em></em> Arlington, TX</div>
             <h1 id="intro">Dhrumil<br><span>Rana.</span></h1>
-            <h2>Founding Engineer at <a href="#work">NovaChatAI</a></h2>
-            <p>I built conversation memory, an MCP server and the workers that keep retries from sending duplicate messages.</p>
+            <h2>Founding Engineer at <a href="#novachatai">NovaChatAI</a></h2>
+            <p>I build AI messaging tools for teams managing customer conversations. I own the memory system, MCP server and delivery pipeline.</p>
             <div class="cta">
-              <a class="button blue" href="#experience">View experience <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+              <a class="button blue" href="#experience">Explore experience <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
               <a class="social" href="https://github.com/dhrumilrana25" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.25.8-.56v-2.2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.31-1.27-1.66-1.27-1.66-1.04-.7.08-.69.08-.69 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.25 3.34.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a11 11 0 0 1 5.73 0c2.18-1.49 3.14-1.18 3.14-1.18.63 1.58.24 2.75.12 3.04a4.46 4.46 0 0 1 1.18 3.09c0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.13v3.19c0 .31.21.67.8.56A11.4 11.4 0 0 0 12 .8Z"/></svg></a>
               <a class="social" href="https://www.linkedin.com/in/dhrumil-rana-265316232/" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="currentColor"/><circle cx="6.5" cy="6.5" r="1.65" fill="white"/><path fill="white" d="M5 10h3v9H5zm5 0h3v1.2c1-2.25 6-2.44 6 2.4V19h-3v-5c0-2.4-3-2.3-3 .1V19h-3z"/></svg></a>
             </div>
-            <div class="previous"><span>Previously</span><a href="#databricks">Databricks</a><i></i><a href="#accenture">Accenture</a></div>
+            <div class="previous"><span>Previously</span><a href="#databricks"><svg class="job-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="m4 14 20-10 20 10-20 10zM4 23l20 10 20-10M4 32l20 10 20-10"/></svg>Databricks</a><a href="#accenture"><svg class="job-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 9h8v9m0-5h12l10 11m-22 8h12l10-8M5 38h8v-9M34 17l8 7-8 7"/></svg>Accenture</a></div>
           </div>
         </section>
         <figure id="viewer" tabindex="-1">
@@ -71,6 +72,10 @@
                   <circle r="265" cx="300" cy="300" opacity=".20"/>
                   <circle r="248" cx="300" cy="300" opacity=".36" stroke-dasharray="1 8" stroke-width="4"/>
                   <path d="M300 20v29m0 502v29M20 300h29m502 0h29" opacity=".62"/>
+                  <g class="orbit" opacity=".62">
+                    <path d="M49 300a251 251 0 0 1 132-221 M551 300a251 251 0 0 1-132 221" stroke-width="1.4"/>
+                    <circle cx="49" cy="300" r="3" fill="currentColor"/><circle cx="551" cy="300" r="3" fill="currentColor"/>
+                  </g>
                 </g>
               </svg>
               <img src="assets/memory.webp" alt="Conversation memory with three layers for source messages, search and linked facts" width="1050" height="1050" fetchpriority="high">
@@ -80,7 +85,7 @@
                 <g><path d="M214 425 163 530H12"/><circle cx="214" cy="425" r="4"/><text x="14" y="554">Message history</text></g>
               </svg>
             </div>
-            <div class="readout" aria-hidden="true" hidden><i></i><span>Source → Match → Verify</span></div>
+            <a class="readout" href="#memory"><i></i><span>Try memory</span> <svg class="icon" aria-hidden="true"><use href="#next"/></svg></a>
             <figcaption hidden>
               <div class="selector" role="group" aria-label="Choose a 3D system">
                 <button data-scene="0" aria-pressed="true">Memory</button>
@@ -92,102 +97,84 @@
             </figcaption>
             <span class="hint" hidden><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 12h18m-5-5 5 5-5 5M8 7l-5 5 5 5"/></svg> Drag to rotate</span>
           </figure>
-        <div class="hero-proof" aria-label="Selected production results">
-          <a href="#query"><strong>97 s <span>→</span> 123 ms</strong><small>PostgreSQL monitoring query</small><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <div class="hero-proof" aria-label="Selected results">
           <a href="#queue"><strong>9,000<span>+</span></strong><small>Stalled jobs recovered</small><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="#query"><strong>97 s <span>→</span> 123 ms</strong><small>PostgreSQL monitoring query</small><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="#accenture"><strong>6,000<span> / mo</span></strong><small>Support tickets routed</small><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
           <a href="#accenture"><strong>20<span>%</span></strong><small>Fewer misrouted tickets</small><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
-    <section id="work" aria-labelledby="work-title">
-      <div class="panel work-panel">
-        <div class="system-links" aria-hidden="true"><span id="memory"></span><span id="mcp"></span><span id="delivery"></span></div>
-        <div class="label">01 &nbsp; / &nbsp; Interactive case study</div>
-        <div class="heading">
-          <h2 id="work-title">Inside NovaChatAI<span>.</span></h2>
-          <a class="text-link" href="https://www.novachat.io/">Company site <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-        </div>
-        <div class="system-nav" role="group" aria-label="Explore the systems" hidden>
-          <button data-scene="0" aria-pressed="true"><span>01</span> Memory</button>
-          <button data-scene="1" aria-pressed="false"><span>02</span> MCP server</button>
-          <button data-scene="2" aria-pressed="false"><span>03</span> Delivery</button>
-        </div>
-        <div id="capabilities">
-          <div class="explanations">
-            <article id="about-memory">
-              <h3>What should an AI remember?</h3>
-              <p>A name can be true in one message and wrong two turns later. I linked each saved fact to its source and limited recall to the person in the conversation.</p>
-              <p>Pinecone retrieves candidates by meaning. I check the current PostgreSQL record before including a fact in a reply. Try correcting a name and then asking the system to forget it.</p>
-              <ul class="tags"><li>Python</li><li>PostgreSQL</li><li>Pinecone</li><li>Embeddings</li></ul>
-              <a class="inspect" href="#viewer">View 3D model <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
-            </article>
-            <article id="about-mcp">
-              <h3>Who can authorize an action?</h3>
-              <p>I built the Model Context Protocol (MCP) server for conversations and analytics. A client can draft a reply. Sending it requires a person to review that exact draft.</p>
-              <p>The server checks account permissions through OAuth and records the decision. Try approving or declining the proposed message.</p>
-              <ul class="tags"><li>Python</li><li>MCP SDK</li><li>OAuth</li><li>FastAPI</li></ul>
-              <a class="inspect" href="#viewer">View 3D model <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
-            </article>
-            <article id="about-delivery">
-              <h3>Did that message already go out?</h3>
-              <p>A worker can lose its connection after a provider accepts a message. I built retry checks that look for delivery evidence before trying again, so a timeout doesn’t turn into a duplicate.</p>
-              <p>Jobs stay in order within each conversation. Try withholding the receipt and then checking again.</p>
-              <ul class="tags"><li>FastAPI</li><li>Redis</li><li>PostgreSQL</li><li>Railway</li></ul>
-              <a class="inspect" href="#viewer">View 3D model <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
-            </article>
-          </div>
-          <div class="lab" hidden>
-            <div class="lab-head"><span>Try the workflow</span><span>Simulated data</span></div>
-            <div class="trace" aria-live="polite" aria-atomic="true">
-              <div><b></b><span></span></div>
-              <div><b></b><span></span></div>
-              <div><b></b><span></span></div>
-            </div>
-            <div class="lab-actions"><button class="step"></button><button class="alt"></button><button class="reset">Reset</button></div>
-          </div>
-        </div>
-      </div>
-    </section>
       </div>
     </div>
     <section id="experience" class="wrap panel" aria-labelledby="jobs-title">
-      <div class="label">02 &nbsp; / &nbsp; Career</div>
+      <div class="label">01 &nbsp; / &nbsp; Career</div>
       <div class="heading"><h2 id="jobs-title">Experience<span>.</span></h2>
-        <a class="text-link" href="Dhrumil_Resume.pdf?v=20261223">View one-page résumé <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="text-link" href="Dhrumil_Resume.pdf?v=20261223b">View one-page résumé <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
       <ol class="timeline">
         <li id="novachatai">
           <div class="job-label">
             <svg class="job-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2V46M2 24H46M8.5 8.5l31 31m-31 0 31-31M15.5 4l17 40m-28.5-12.5 40-15M4 15.5l40 17M15 44 33 4"/></svg>
-            <div><h3>NovaChatAI</h3><strong>Founding Engineer</strong></div>
+            <div><h3>NovaChatAI</h3><strong>Founding Engineer</strong>
+              <div class="dates">Apr 2026 – Present <span>·</span> USA</div>
+            </div>
           </div>
-          <div class="dates">Apr 2026 – Present<small>USA</small></div>
           <div class="ownership">
-            <p>I own the path from a new message to a reviewed reply, across Python services, PostgreSQL and the Next.js dashboard. I traced a backlog across the scheduler and workers to restore processing for 9,000+ jobs.</p>
-            <ul class="tags"><li>Python</li><li>FastAPI</li><li>PostgreSQL</li><li>Redis</li><li>Next.js</li></ul>
-            <a class="text-link" href="#work">Explore the systems <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+            <h4>AI messaging, from memory to delivery</h4>
+            <p>I built the services that decide which facts an AI can use, when a person must approve a draft and whether a message needs another delivery attempt. I also built the dashboard controls teams use to review replies.</p>
+            <ul class="outcomes"><li>Restored processing for <b>9,000+ stalled jobs</b> after tracing a backlog across the scheduler, workers and database.</li><li>Saved <b>2–3 seconds</b> on affected dashboard actions by moving blocking work to background workers.</li></ul>
+            <ul class="tags"><li>Python</li><li>FastAPI</li><li>PostgreSQL</li><li>Redis</li><li>Next.js</li><li>MCP</li></ul>
+            <details class="decision" id="novachatai-detail">
+              <summary>How I made AI analytics testable</summary>
+              <div class="inside">
+                <p>I split text-to-SQL into planning, generation and validation in LangGraph. I could then check the generated SQL against labeled questions and distinguish a misunderstood request from a query that failed validation.</p>
+                <ol class="flow" aria-label="Workflow"><li>Question</li><li>Plan</li><li>Generate SQL</li><li>Validate</li></ol>
+              </div>
+            </details>
+            <a class="text-link" href="#work">Follow a reply <svg class="icon" aria-hidden="true"><use href="#next"/></svg></a>
           </div>
         </li>
         <li id="databricks">
           <div class="job-label">
             <svg class="job-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="m4 14 20-10 20 10-20 10zM4 23l20 10 20-10M4 32l20 10 20-10"/></svg>
-            <div><h3>Databricks</h3><strong>Software Engineer</strong></div>
+            <div><h3>Databricks</h3><strong>Software Engineer</strong>
+              <div class="dates">Jan 2026 – Mar 2026 <span>·</span> USA</div>
+            </div>
           </div>
-          <div class="dates">Jan 2026 – Mar 2026<small>USA</small></div>
           <div class="ownership">
-            <p>I built FastAPI services for governed datasets, optimized incremental PySpark jobs and managed three model versions through MLflow and Unity Catalog.</p>
-            <ul class="tags"><li>FastAPI</li><li>PySpark</li><li>Delta Lake</li><li>MLflow</li></ul>
-
+            <h4>Data access and model releases</h4>
+            <p>I built FastAPI endpoints for governed datasets. I validated incoming requests and used parameterized Databricks SQL to query the data.</p>
+            <ul class="outcomes"><li>Reduced repeated processing in recurring PySpark jobs by working with <b>incremental changes</b> in Delta Lake.</li><li>Managed <b>three model versions</b> with MLflow Model Registry and Databricks Model Serving.</li></ul>
+            <ul class="tags"><li>FastAPI</li><li>Databricks SQL</li><li>PySpark</li><li>Delta Lake</li><li>MLflow</li></ul>
+            <details class="decision" id="databricks-detail">
+              <summary>How I kept model releases consistent</summary>
+              <div class="inside">
+                <p>A model update changes what an endpoint serves. I used MLflow to track the version, Unity Catalog to govern access and Model Serving to keep endpoint configuration consistent as versions changed.</p>
+                <ol class="flow" aria-label="Workflow"><li>Model version</li><li>Registry</li><li>Access policy</li><li>Endpoint</li></ol>
+              </div>
+            </details>
+            
           </div>
         </li>
         <li id="accenture">
           <div class="job-label">
             <svg class="job-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 9h8v9m0-5h12l10 11m-22 8h12l10-8M5 38h8v-9M34 17l8 7-8 7"/></svg>
-            <div><h3>Accenture</h3><strong>Software Engineer</strong></div>
+            <div><h3>Accenture</h3><strong>Software Engineer</strong>
+              <div class="dates">Apr 2022 – Nov 2024 <span>·</span> India</div>
+            </div>
           </div>
-          <div class="dates">Apr 2022 – Nov 2024<small>India</small></div>
           <div class="ownership">
-            <p>I automated intake and routing for 6,000 support tickets a month. I cut misrouting by 20% across two teams. Combining keyword and vector search improved Recall@5 by 15% on 500 troubleshooting queries.</p>
-            <ul class="tags"><li>Java</li><li>Spring Boot</li><li>Kafka</li><li>OpenSearch</li></ul>
-
+            <h4>Incident routing for 6,000 tickets a month</h4>
+            <p>I built Spring Boot services for ticket intake and classification. Kafka consumers handled downstream work asynchronously, with PostgreSQL tracking incident state.</p>
+            <ul class="outcomes" id="routing"><li>Cut misrouting by <b>20% across two teams</b> by combining automated classification with human review.</li><li>Improved <b>Recall@5 by 15%</b> on 500 troubleshooting queries using keyword search, vector retrieval and reranking.</li></ul>
+            <ul class="tags"><li>Java</li><li>Spring Boot</li><li>Kafka</li><li>OpenSearch</li><li>AWS</li></ul>
+            <details class="decision" id="accenture-detail">
+              <summary>How I reduced failed deployments by 25%</summary>
+              <div class="inside">
+                <p>I automated API tests and Docker builds with GitHub Actions, then deployed to AWS. OpenTelemetry gave me a way to detect failures in the running services. Together these changes reduced failed deployments by 25%.</p>
+                <ol class="flow" aria-label="Workflow"><li>API tests</li><li>Docker build</li><li>AWS release</li><li>Monitoring</li></ol>
+              </div>
+            </details>
+            
           </div>
         </li>
       </ol>
@@ -197,10 +184,58 @@
         <p>University of Texas at Arlington</p><span>Jan 2025 – Jul 2026</span>
       </div>
     </section>
+    <section id="work" aria-labelledby="work-title">
+      <div class="wrap panel work-panel">
+        <div class="system-links" aria-hidden="true"><span id="memory"></span><span id="mcp"></span><span id="delivery"></span></div>
+        <div class="label">02 &nbsp; / &nbsp; NovaChatAI case study</div>
+        <div class="heading">
+          <h2 id="work-title">One reply. Three decisions<span>.</span></h2>
+          <a class="text-link" href="https://www.novachat.io/">NovaChatAI <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <div class="system-nav" role="group" aria-label="Explore the systems" hidden>
+          <button data-scene="0" aria-pressed="true"><span>01</span> Memory</button>
+          <button data-scene="1" aria-pressed="false"><span>02</span> MCP approval</button>
+          <button data-scene="2" aria-pressed="false"><span>03</span> Delivery</button>
+        </div>
+        <div id="capabilities">
+          <div class="explanations">
+            <article id="about-memory">
+              <h3>What if someone changes their name?</h3>
+              <p>A person who once went by Sam now goes by Ari. Searching past messages can return both names. The best semantic match can be out of date.</p>
+              <p>I used Pinecone to find relevant facts and PostgreSQL to check the source, the person and the current record. That extra lookup lets the system honor a correction or leave a forgotten name out of the reply.</p>
+              <ul class="tags"><li>Python</li><li>Pinecone</li><li>PostgreSQL</li></ul>
+            </article>
+            <article id="about-mcp">
+              <h3>Who approved this exact reply?</h3>
+              <p>An AI client can suggest a reply. The person reviewing it needs to know that the message they approved is still the one about to go out.</p>
+              <p>I built the Model Context Protocol server for conversations and analytics. I used OAuth to authorize account access and tied the send decision to the reviewed draft. Editing a draft in this example requires fresh approval.</p>
+              <ul class="tags"><li>FastAPI</li><li>MCP SDK</li><li>OAuth</li></ul>
+            </article>
+            <article id="about-delivery">
+              <h3>What if the worker times out?</h3>
+              <p>The provider may already have accepted a message when a worker loses its connection. Retrying immediately risks sending a duplicate.</p>
+              <p>I kept jobs in order within each conversation and checked delivery receipts before retrying. A missing receipt leaves the outcome uncertain. In that case, waiting protects the customer from a second copy.</p>
+              <ul class="tags"><li>Redis</li><li>PostgreSQL</li><li>Railway</li></ul>
+            </article>
+            <a class="inspect" href="#viewer">Explore the 3D model <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+          <div class="lab" hidden>
+            <div class="lab-head"><span><i></i>Reply simulator</span><button class="reset" type="button">Start over <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.4 10a9 9 0 1 1 2 8"/></svg></button></div>
+            <div class="lab-story" aria-live="polite" aria-atomic="true">
+              <div class="ticket"><span class="avatar" aria-hidden="true"></span><div><small></small><p></p></div></div>
+              <div class="trace"><div><b></b><span></span></div><div><b></b><span></span></div></div>
+            </div>
+            <div class="lab-actions"></div>
+            <div class="lab-foot">Simulated data · Runs locally · No messages sent</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="results" aria-labelledby="results-title">
       <div class="wrap panel">
         <div class="label">03 &nbsp; / &nbsp; NovaChatAI in production</div>
-        <div class="heading"><h2 id="results-title">What changed<span>.</span></h2></div>
+        <div class="heading"><h2 id="results-title">Production impact<span>.</span></h2></div>
         <div class="measurements">
           <article id="query">
             <div class="category">PostgreSQL</div>
@@ -209,7 +244,7 @@
             <div class="gauge"><b>Before</b><i></i><span>97.03 s</span></div>
             <div class="gauge after"><b>After</b><i style="--rate:.1268%"></i><span>123 ms</span></div>
             <p>A monitoring query scanned old events on every run. I indexed the timestamps it filtered on so the database could go straight to the relevant records.</p>
-            <small>One baseline run versus the mean of three runs after indexing. This measures a single query.</small>
+            <small>One baseline run compared with the mean of three follow-up runs. This measures a single query.</small>
           </article>
           <article id="sync">
             <div class="category">Background workers</div>
@@ -222,7 +257,7 @@
           </article>
         </div>
         <div id="impact">
-          <details id="queue" open><summary><strong>9,000+</strong><span>Stalled jobs recovered</span></summary><p>I traced a reply backlog through scheduled runs, worker capacity and database timestamps. After restoring processing, I followed the queue until the backlog cleared.</p></details>
+          <details id="queue" open><summary><strong>9,000+</strong><span>Stalled jobs recovered</span></summary><p>I traced the backlog across scheduled runs, worker capacity and database timestamps. I tracked the queue until it cleared. The count measures jobs that resumed processing.</p></details>
           <details id="ui"><summary><strong>2–3 s</strong><span>Saved on dashboard actions</span></summary><p>Some clicks appeared unresponsive while the dashboard waited for backend tasks. I moved those tasks into background workers and measured the time saved on affected actions.</p></details>
           <details id="profiles"><summary><strong>~40%</strong><span>Faster buyer profile lookups</span></summary><p>I separated delivery history from earnings and waited for the provider to sync before using purchase totals. The profile lookup ran about 40% faster while still accounting for refunds and chargebacks.</p></details>
           <details id="reads"><summary><strong>~94</strong><span>Database calls per AI reply</span></summary><p>I narrowed repeated reads and removed unnecessary data from write responses. Production samples went from 109–132 database calls per reply to about 94.</p></details>
@@ -239,7 +274,7 @@
           </a>
           <div class="stack">LangGraph · Groq · Streamlit</div>
           <h3><a href="https://github.com/dhrumilrana25/Agentic-Cleanse">Agentic Cleanse <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></h3>
-          <p>Give the agent four example orders. Review its plan, approve the pandas steps and check the exported CSV for duplicates and missing values.</p>
+          <p>I built a CSV assistant that proposes a cleanup plan using Groq. It validates the steps and waits for approval before applying them to a copy. Try it with four sample orders.</p>
           <a class="text-link" href="https://dhrumil-cleanse.streamlit.app/">Try the live demo <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         </article>
         <article>
@@ -248,7 +283,7 @@
           </a>
           <div class="stack">PyTorch · Flower · Docker</div>
           <h3><a href="https://github.com/dhrumilrana25/Aegis-Federate">Aegis Federate <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></h3>
-          <p>Two simulated hospitals train a shared model on synthetic records and wearable signals. Each client keeps its training data local.</p>
+          <p>I built a two-client training simulation with Flower. Each client keeps synthetic records and wearable data local and shares model weights with an aggregator.</p>
           <a class="text-link" href="https://github.com/dhrumilrana25/Aegis-Federate">View code <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         </article>
         <article>
@@ -277,12 +312,12 @@
       </div>
     </section>
     <section id="stack" class="wrap panel" aria-labelledby="stack-title">
-      <div class="label">05 &nbsp; / &nbsp; Tools and decisions</div>
+      <div class="label">05 &nbsp; / &nbsp; Skills in practice</div>
       <div class="heading"><h2 id="stack-title">Engineering stack<span>.</span></h2></div>
       <div class="skills">
         <article><h3>AI &amp; retrieval</h3><p>LangGraph, MCP, Pinecone, OpenSearch, RAGAS, MLflow</p><a class="text-link" href="#memory">Memory walkthrough <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></article>
         <article><h3>Backend &amp; data</h3><p>Python, FastAPI, PostgreSQL, Redis, Java, Spring Boot, Kafka</p><a class="text-link" href="#query">Query performance <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></article>
-        <article><h3>ML infrastructure</h3><p>PySpark, Delta Lake, Databricks SQL, Unity Catalog, PyTorch</p><a class="text-link" href="#databricks">Model releases <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></article>
+        <article><h3>ML infrastructure</h3><p>PySpark, Delta Lake, Databricks SQL, Unity Catalog, PyTorch</p><a class="text-link" href="#databricks-detail">Model releases <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></article>
         <article><h3>Product &amp; operations</h3><p>TypeScript, Next.js, React, Supabase, Docker, GitHub Actions</p><a class="text-link" href="#ui">Dashboard latency <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></article>
       </div>
     </section>
@@ -291,14 +326,14 @@
     <div class="wrap">
       <div class="availability"><i></i> Open to startup roles</div>
       <h2>Let’s talk<span>.</span></h2>
-      <p>I’m looking for a founding engineer, applied AI or backend role. Tell me what you’re building and the hardest problem on your team.</p>
+      <p>I’m open to founding engineer, applied AI and backend roles. What’s the hardest problem your team needs to solve?</p>
       <div class="mail">
         <a href="mailto:dhrumilrana25@gmail.com" class="email">dhrumilrana25@gmail.com <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <button id="copy-email" hidden aria-label="Copy email address" title="Copy email address"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
         <span role="status" id="copied"></span>
       </div>
       <div class="bottom">
-        <a class="text-link" href="https://github.com/dhrumilrana25">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a class="text-link" href="https://www.linkedin.com/in/dhrumil-rana-265316232/">LinkedIn <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a class="text-link" href="Dhrumil_Resume.pdf?v=20261223">Résumé <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="text-link" href="https://github.com/dhrumilrana25">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a class="text-link" href="https://www.linkedin.com/in/dhrumil-rana-265316232/">LinkedIn <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a class="text-link" href="Dhrumil_Resume.pdf?v=20261223b">Résumé <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <span>Arlington, TX &nbsp; <time></time></span>
         <a class="text-link" href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
       </div>
