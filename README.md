@@ -12,9 +12,13 @@ I’m a Founding Engineer at NovaChatAI. I built this site to show how I approac
 | [MCP server](https://dhrumilrana25.github.io/#mcp) | Approve or decline a proposed draft. | The point where a tool request needs permission and human review |
 | [Message delivery](https://dhrumilrana25.github.io/#delivery) | Simulate a missing receipt, then check again. | Why a worker checks for confirmation before repeating a send |
 
+[Production measurements](https://dhrumilrana25.github.io/#results) include the monitoring query I optimized in PostgreSQL, the time to refresh a batch of chats, and the sample sizes behind both comparisons.
+
+[Try Agentic Cleanse](https://dhrumil-cleanse.streamlit.app/) to review a Groq-generated plan and apply the transformation to sample orders.
+
 ## Explore the models
 
-Drag a model or focus it and use the arrow keys. **Home** restores the original view. The selector and the examples stay in sync. Pause stops automatic motion and keeps manual rotation available.
+Drag a model or focus it and use the arrow keys. **Home** restores the original view. Use the layers control to expand the model. Correcting a fact, approving an MCP request or holding a retry changes the corresponding 3D scene. Pause stops automatic motion and keeps manual rotation available.
 
 I built the geometry and shaders in WebGL. Each scene loads on first use, limits the drawing resolution and pauses offscreen. Reduced motion starts paused. Each model has a local still image for browsers without WebGL. All three explanations remain readable without JavaScript.
 

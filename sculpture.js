@@ -61,6 +61,9 @@ function model(scene) {
     // Memory: stored turns below, a candidate index in the middle, linked facts above.
     group=1;
     tray(-1.58,4.18,.42,RIB);
+    // Light guides mark the boundary between the durable log and the search index.
+    plate(0,-1.84,0,3.98,3.98,.052,.24,GLASS);
+    plate(0,-1.92,0,3.76,3.76,.102,.25,INK);
     plate(0,-1.31,0,3.8,3.8,.13,.23,BLUE);
     plate(0,-1.206,0,3.66,3.66,.09,.22,GRID);
     for(let i=0;i<4;i++){
@@ -73,19 +76,36 @@ function model(scene) {
       plate((i-2.5)*.605,-.24,(j-2.5)*.605,.55,.55,.23,.087,(i+j*3)%7===0?LIGHT:GLASS);
     group=3;
     tray(.43,4.06,.27,ALLOY);
+    plate(0,.23,0,3.96,3.96,.044,.26,GLASS);
     plate(0,.604,0,3.99,3.99,.08,.252,BLUE);
     plate(0,.661,0,3.86,3.86,.05,.23,GRID);
-    const nodes=[[-1.28,1.05,1.1],[-1.43,1.62,-.45],[-.68,1.08,-1.35],[.43,1.86,-1.16],[1.39,1.12,-.46],[1.21,1.52,1.12],[.16,1.18,1.47],[-.16,1.46,.13]];
-    for(const [i,j] of [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]]) rod(nodes[i],nodes[j],.025,SIGNAL);
+    const nodes=[[-1.38,1.14,1.2],[-1.41,1.82,-.50],[-.55,1.12,-1.42],[.69,1.74,-1.22],[1.46,1.23,-.32],[1.21,1.52,1.12],[.16,1.18,1.47],[0,1.94,.06]];
+    // One selected fact links to the surrounding evidence. Move light along each route.
+    for(let i=0;i<7;i++){
+      rod(nodes[i],nodes[(i+1)%7],.015,SIGNAL);
+      const curve=t=>nodes[i].map((v,k)=>v*(1-t)+nodes[7][k]*t+(k===1?.31*sin(PI*t):0));
+      const points=Array.from({length:13},(_,j)=>curve(j/12));
+      path(points,.019,SIGNAL);
+      group=20+i;
+      sphere([0,0,0],.044,LIGHT);
+      group=3;
+    }
     nodes.forEach(([x,y,z],i)=>{
-      const r=i===7?.31:i%2?.19:.132;
-      plate(x,.703,z,r*1.65,r*1.65,.026,r*.78,LIGHT);
-      rod([x,.7,z],[x,y,z],.014,LIGHT);
-      sphere([x,y,z],r,i===7?BLUE:i%2?GLASS:ALLOY);
+      const r=i===7?.335:i%2?.154:.11;
+      plate(x,.703,z,r*1.78,r*1.78,.027,r*.84,GLASS);
+      rod([x,.7,z],[x,y,z],.013,LIGHT);
+      sphere([x,y,z],r,i===7?MINT:i%2?GLASS:ALLOY);
     });
+    for(let j=0;j<2;j++){
+      const ring=Array.from({length:49},(_,i)=>{
+        const t=i*TAU/48, r=.475+j*.13;
+        return [r*cos(t),1.94+.16*sin(t+j*PI),.06+r*sin(t)];
+      });
+      path(ring,.013,GLASS);
+    }
     for(const x of [-1.69,1.69]) for(const z of [-1.69,1.69]){
       group=0;
-      rod([x,-1.3,z],[x,.45,z],.021,SIGNAL);
+      rod([x,-1.26,z],[x,.45,z],.012,GLASS);
       group=4;
       sphere([x,0,z],.066,LIGHT);
     }
@@ -122,10 +142,11 @@ function model(scene) {
     sphere([0,1.19,.38],.109,LIGHT);
     rod([0,1.14,.4],[0,.9,.4],.046,LIGHT);
     group=14;
-    const arc=[[-.414,1.55,0]];
+    const arc=[[-.414,1.16,0]];
     for(let j=0;j<=24;j++)arc.push([-.414*cos(PI*j/24),1.88+.414*sin(PI*j/24),0]);
     arc.push([.414,1.55,0]);
     path(arc,.107,GLASS);
+    for (const v of arc.slice(1,-1)) sphere(v,.106,GLASS);
   } else {
     // Delivery: envelopes advance in order, through a gate, to a confirmed receipt.
     plate(0,-.85,0,6.24,2.34,.48,.26,RIB);
@@ -158,6 +179,7 @@ const vertex = `
   attribute vec2 style;
   uniform vec3 angles;
   uniform float scale, clock, reveal;
+  uniform vec3 state;
   varying vec3 n, point, local;
   varying float material, energy;
   mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
@@ -171,30 +193,56 @@ const vertex = `
     float group=style.y;
     vec3 p=position;
     float time=clock;
+    float accepted=state.x, withheld=state.y, expanded=state.z;
     material=style.x;
     energy=1.;
+    if(group>=20.){
+      vec3 a=vec3(-1.38,1.14,1.2);
+      if(group==21.) a=vec3(-1.41,1.82,-.50);
+      if(group==22.) a=vec3(-.55,1.12,-1.42);
+      if(group==23.) a=vec3(.69,1.74,-1.22);
+      if(group==24.) a=vec3(1.46,1.23,-.32);
+      if(group==25.) a=vec3(1.21,1.52,1.12);
+      if(group==26.) a=vec3(.16,1.18,1.47);
+      float t=fract(clock*.46+group*.38);
+      p+=mix(a,vec3(0.,1.94,.06),t)+vec3(0.,.31*sin(3.141593*t),0.);
+      group=3.;
+    }
     if (group>0. && group<=3.) {
-      p.y+=(group-2.)*(.13*sin(time*1.5)+.32*reveal);
+      p.y+=(group-2.)*(.065*sin(time*1.28)+.48*reveal+.78*expanded);
       energy=.5+.5*cos(6.283*(fract(time*.54)-group/3.));
+      if(group==3.){
+        if(material==6. && accepted>.5) material=10.;
+        if(material==6. && withheld>.5) material=3.;
+        if(p.y>1.22) p.y=mix(p.y,1.22+(p.y-1.22)*.55,withheld);
+      }
     } else if(group==4.){
-      p.y+=-1.2+1.66*fract(time*.54);
+      p.y+=-1.2-expanded*.78+(1.66+1.56*expanded)*fract(time*.54);
     } else if(group>=5. && group<=8.){
       p.y+=.08*sin(time*1.6+group);
-      p.xz*=1.+.12*reveal;
+      p.xz*=1.+.12*reveal+.105*expanded;
     } else if(group>=9. && group<=12.){
       float k=fract(time*.6+.25*(group-9.));
       float r=mix(2.08,1.19,k);
       p.y=.13-.53*smoothstep(.24,.7,k)+position.y;
       p.xz+=rot(1.570796*(group-9.))*vec2(r,0.);
     } else if(group==14.){
-      p.y+=.22*smoothstep(.25,.75,sin(time*1.8));
+      p.y+=.05*expanded+.39*accepted;
+      p.xz=rot(-accepted*1.32)*(p.xz+vec2(.414,0.))-vec2(.414,0.);
+      if(accepted>.55) material=6.;
+      if(withheld>.55) material=11.;
     } else if(group>=15. && group<19.){
-      float k=fract(time*.125+(group-15.)*.25+.14);
+      float k=fract(time*.09375+(group-15.)*.25+.142);
+      // Stage retries behind the gate. Only the original delivery has a receipt.
+      k=mix(k,.115+(group-15.)*.147,withheld);
+      k=mix(k,group==18.?.846:.15+(group-15.)*.177,accepted);
       float size=smoothstep(0.,.10,k)*(1.-smoothstep(.9,1.,k));
       p=p*size+vec3(mix(-2.9,2.9,k),reveal*.25+.035*sin(k*12.566),0.);
       if(k>.68 && material==0.)material=6.;
+      p.y+=.19*expanded;
     } else if(group==19.) {
-      p.y+=.13*sin(time*3.14159);
+      p.y+=.064*sin(time*2.3)+.25*expanded;
+      p=vec3(2.2,1.38,0.)+(p-vec3(2.2,1.38,0.))*(1.-withheld);
     }
     point=rotate(p);
     local=position;
@@ -217,17 +265,17 @@ const fragment = `
     float boxes=.58*streak(sweep+.56,42.)+.32*streak(sweep-.79,133.)+
       .87*streak(R.y-.67+.095*point.y,116.)+.75*streak(R.y+.45+.12*point.x,160.);
     float shine=.54*streak(sweep+.31,1420.)+.65*streak(sweep-.81,760.);
-    float rim=F*.63+boxes*.76+shine;
-    float wave=.5+.5*sin(local.x*1.7+local.z*2.3-clock*1.5);
+    float rim=F*.48+boxes*.56+shine*.69;
+    float wave=.5+.5*sin(local.x*1.7+local.z*2.3-clock*.84);
     float m=material;
-    vec3 blue=mix(vec3(.005,.022,.18),vec3(.045,.22,1.),smoothstep(.08,.86,h+.16*wave));
+    vec3 blue=mix(vec3(.009,.024,.092),vec3(.082,.235,.76),smoothstep(.08,.86,h+.16*wave));
     blue+=vec3(.08,.26,.38)*wave*pow(h,3.);
     vec3 col=blue+rim*vec3(.43,.65,.84);
     if(m>.5 && m<1.5) {
-      col=vec3(.018,.092,.59)+vec3(.04,.43,.56)*h;
+      col=vec3(.028,.15,.74)+vec3(.03,.57,.57)*h;
       col+=vec3(.69,.88,1.)*(rim+.2*wave);
     }else if(m>1.5 && m<2.5){
-      col=mix(vec3(.085,.118,.23),vec3(.87,.924,1.),h);
+      col=mix(vec3(.021,.041,.116),vec3(.51,.635,.815),h);
       col+=vec3(.77,.84,1.)*rim+vec3(.06,.07,.1)*wave;
     }else if(m>2.5 && m<3.5){
       col=vec3(.01,.027,.091)+vec3(.10,.17,.32)*rim;
@@ -243,12 +291,14 @@ const fragment = `
       float trace=1.-smoothstep(.012,.027,min(g.x,g.y));
       float scan=streak(fract(local.x*.18-clock*.25)-.5,318.);
       float edge=smoothstep(1.32,1.9,max(abs(local.x),abs(local.z)));
-      col=vec3(.02,.085,.69)+vec3(.02,.12,.27)*wave+vec3(.12,.51,.83)*(trace*.48+scan*.43+edge*.27);
+      col=vec3(.013,.047,.24)+vec3(.026,.132,.35)*wave+vec3(.12,.51,.83)*(trace*.48+scan*.43+edge*.27);
       col+=rim*.26;
     }else if(m>7.5 && m<8.5){
-      float rib=.5+.5*cos((local.x+local.z)*108.);
+      float rib=.5+.5*cos((local.x+local.z)*76.);
       col=mix(vec3(.006,.014,.098),blue,.32+rib*.6)+rim*vec3(.38,.51,.85)*rib;
     }
+    if(m>9.5) col=(m<10.5?vec3(.68,.18,1.):vec3(1.,.27,.11))+rim*.63;
+    col+=vec3(.145,.035,.28)*pow(max(0.,1.-abs(N.x)),2.)*max(0.,-N.y);
     gl_FragColor=vec4(col,1.);
   }`;
 
@@ -277,9 +327,10 @@ function renderer(canvas) {
     gl.vertexAttribPointer(a,len,gl.FLOAT,false,32,offset*4);
   }
   const clock=gl.getUniformLocation(program,'clock'), revealLoc=gl.getUniformLocation(program,'reveal');
+  const stateLoc=gl.getUniformLocation(program,'state');
   let last=-1, count=0;
   const meshes=[];
-  return function draw(id,x,y,z,time,zoom,reveal=0){
+  return function draw(id,x,y,z,time,zoom,reveal=0,approved=0,blocked=0,spread=0){
     if(id!==last){
       const {vertices,indices}=meshes[id] ??= model(id);
       gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
@@ -293,6 +344,7 @@ function renderer(canvas) {
     gl.uniform1f(scale,zoom);
     gl.uniform1f(clock,time);
     gl.uniform1f(revealLoc,reveal);
+    gl.uniform3f(stateLoc,approved,blocked,spread);
     gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
   };
 }

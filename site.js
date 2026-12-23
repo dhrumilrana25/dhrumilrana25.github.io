@@ -30,7 +30,7 @@ const canvas = get('canvas'), poster = get('.object img'), caption = get('figcap
 const motion = get('#motion');
 const systems = [
   {
-    id: 'memory', camera: [.52,-.69,.271,1],
+    id: 'memory', camera: [.435,-.70,.278,1],
     alt: poster.alt,
     steps: [
       ['Source message','“Call me Sam.”','Memory check','The name matches the message.','Next reply','“Hi, Sam.”','Correct name','Forget name'],
@@ -57,11 +57,23 @@ const systems = [
     ]
   }
 ];
-let scene = 0, step = 0, changeModel = () => {};
+let scene = 0, step = 0, changeModel = () => {}, requestDraw = () => {};
+const expand=get('#expand');
+const heads=['Conversation memory','MCP server','Message delivery'];
+const cues=[
+  ['Source → Match → Verify','Correction applied','Name removed from recall'],
+  ['Approval required','Approved · Gate open','Declined · Gate locked'],
+  ['Check for a receipt','Receipt found · Retry blocked','Receipt missing · Queue held']
+];
 const lab=get('.lab'), primary=get('.step'), alternate=get('.alt'), reset=get('.reset');
 const buttons = document.querySelectorAll('[data-scene]');
 function updateExample(focus=false) {
   const state=systems[scene].steps[step];
+  get('.model-no').textContent='0'+(scene+1)+' / 03';
+  get('#system-name').textContent=heads[scene];
+  get('.readout span').textContent=cues[scene][step];
+  get('#viewer').dataset.phase=String(step);
+  requestDraw();
   lab.querySelectorAll('.trace div').forEach((row,i)=>{
     row.firstChild.textContent=state[i*2];
     row.lastChild.textContent=state[i*2+1];
@@ -99,7 +111,7 @@ function choose(id) {
 buttons.forEach(b=>b.onclick=()=>{
   if (+b.dataset.scene===scene) return;
   choose(+b.dataset.scene);
-  if (b.closest('.system-nav')) {
+  if (b.closest('.system-nav') || (!mobile.matches && get('#work').getBoundingClientRect().top < innerHeight*.5)) {
     history.replaceState(null,'','#'+systems[scene].id);
   } else if (systems.some(s=>location.hash==='#'+s.id)) {
     history.replaceState(null,'','#viewer');
@@ -122,33 +134,56 @@ function startViewer() {
   if (!draw) return fallback();
   let playing = !reduce.matches, visible = true, drag = null;
   let frame = 0, prev = 0, elapsed = 0, pitch = 0, yaw = 0, vx = 0, vy = 0;
+  let targetX=0, targetY=0, opened=0, held=0, detail=0, exploded=false;
+  let resolution=1.55, slow=0, loaded=0;
   const render = () => {
     const [x,y,s,offset] = systems[scene].camera;
-    const reveal=playing && !reduce.matches ? Math.pow(Math.max(0,1-elapsed/.98),3) : 0;
-    draw(scene,x+pitch+.068*Math.sin(elapsed*.6),y+yaw+.235*Math.sin(elapsed*.39)-.27*reveal,
-      .026*Math.sin(elapsed*.68),elapsed+offset,s*(1-.14*reveal),reveal);
+    const reveal=playing && !reduce.matches ? Math.pow(Math.max(0,1-elapsed/1.08),3) : 0;
+    const distance=1-.13*reveal-.14*detail;
+    draw(scene, x+pitch+.036*Math.sin(elapsed*.55)-.15*detail,
+      y+yaw+.195*Math.sin(elapsed*.31)-.40*reveal+.13*detail,
+      (scene===0?-.055:0)+.015*Math.sin(elapsed*.53),
+      elapsed+offset, s*distance, reveal,opened,held,detail);
   };
   function tick(now) {
-    frame = 0;
+    frame=0;
     if (!visible || document.hidden || canvas.hidden) return;
-    const dt = Math.min((now-prev)*.001,.05);
-    if (playing && !drag && now-prev<1000/64) { schedule(); return; }
-    if (!drag && playing) {
-      elapsed += dt;
-      pitch += vx*dt;
-      yaw += vy*dt;
-      vx *= Math.exp(-dt*5);
-      vy *= Math.exp(-dt*5);
+    const dt=Math.min(Math.max(0,now-prev)*.001,.08);
+    if (!drag && playing && dt<.010) {schedule();return}
+    if(!drag && playing){
+      elapsed+=dt;
+      targetX+=vx*dt;
+      targetY+=vy*dt;
+      vx*=Math.exp(-dt*7);
+      vy*=Math.exp(-dt*7);
+      // Downshift on persistently slow devices without reallocating every frame.
+      if (dt>.034) slow++;
+      if (++loaded===50 && slow>18) { resolution=1; resize(); }
     }
-    prev = now;
+    prev=now;
+    const damp=(a,b,k)=>!playing||reduce.matches||Math.abs(a-b)<.0001 ? b : a+(b-a)*(1-Math.exp(-k*dt));
+    pitch=damp(pitch,targetX,drag?42:16);
+    yaw=damp(yaw,targetY,drag?42:16);
+    opened=damp(opened,step===1?1:0,7);
+    held=damp(held,step===2?1:0,7);
+    detail=damp(detail,exploded?1:0,6);
     render();
-    if (playing && !drag) schedule();
+    if(playing) schedule();
   }
+  requestDraw=schedule;
+  expand.hidden=get('.readout').hidden=false;
+  expand.onclick=()=>{
+    exploded=!exploded;
+    expand.setAttribute('aria-pressed',String(exploded));
+    expand.setAttribute('aria-label',exploded?'Collapse model':'Expand model');
+    expand.title=expand.getAttribute('aria-label');
+    schedule();
+  };
   function schedule() {
     if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick);
   }
   function resize() {
-    const size = Math.min(1080,Math.round(get('.object').clientWidth * Math.min(2,Math.max(1.45, devicePixelRatio))));
+    const size = Math.min(1100,Math.round(get('.object').clientWidth * Math.min(resolution,Math.max(1.22,devicePixelRatio))));
     if (size && canvas.width !== size) canvas.width = canvas.height = size;
     render();
   }
@@ -157,11 +192,21 @@ function startViewer() {
     motion.setAttribute('aria-label', on ? 'Pause motion' : 'Play motion');
     motion.querySelector('use').setAttribute('href',on ? '#pause' : '#play');
     if (!on) vx = vy = 0;
+    get('#viewer').classList.toggle('still',!on);
     schedule();
   }
   function change() {
-    elapsed = pitch = yaw = vx = vy = 0;
-    render();
+    elapsed = pitch = yaw = vx = vy = targetX = targetY = 0;
+    opened=Number(step===1);
+    held=Number(step===2);
+    if (exploded) {
+      exploded=false;
+      expand.setAttribute('aria-pressed','false');
+      expand.setAttribute('aria-label','Expand model');
+      expand.title='Expand model';
+    }
+    detail=0;
+    if (visible) render();
     schedule();
   }
   changeModel=change;
@@ -172,10 +217,10 @@ function startViewer() {
   reduce.addEventListener('change', e => play(!e.matches));
   canvas.addEventListener('keydown', e => {
     switch (e.key) {
-      case 'ArrowLeft': yaw += .17; break;
-      case 'ArrowRight': yaw -= .17; break;
-      case 'ArrowUp': pitch -= .17; break;
-      case 'ArrowDown': pitch += .17; break;
+      case 'ArrowLeft': targetY += .17; break;
+      case 'ArrowRight': targetY -= .17; break;
+      case 'ArrowUp': targetX -= .17; break;
+      case 'ArrowDown': targetX += .17; break;
       case 'Home': change(); break;
       default: return;
     }
@@ -191,12 +236,12 @@ function startViewer() {
   };
   canvas.onpointermove = e => {
     if (!drag || e.pointerId !== drag.pointerId) return;
-    const speed = 4/canvas.clientWidth;
+    const speed = 3.45/canvas.clientWidth;
     const dx = (e.clientX-drag.clientX)*speed, dy = (e.clientY-drag.clientY)*speed;
-    pitch += dy;
-    yaw -= dx;
+    targetX += dy;
+    targetY -= dx;
     if (playing && !reduce.matches) {
-      const factor = Math.min(34,700/Math.max(1,e.timeStamp-drag.timeStamp));
+      const factor = Math.min(18,390/Math.max(1,e.timeStamp-drag.timeStamp));
       vx = dy*factor;
       vy = -dx*factor;
     }
@@ -220,7 +265,7 @@ function startViewer() {
 }
 function fallback() {
   poster.hidden = false;
-  canvas.hidden = motion.hidden = get('.hint').hidden = true;
+  canvas.hidden = motion.hidden = expand.hidden = get('.readout').hidden = get('.hint').hidden = true;
   changeModel=()=>{};
   document.querySelectorAll('.inspect').forEach(a=>a.firstChild.textContent='View diagram ');
 }
@@ -233,9 +278,10 @@ if (!reduce.matches && 'IntersectionObserver' in window && Element.prototype.ani
     entries.forEach(({target,isIntersecting})=>{
       if(!isIntersecting) return;
       once.unobserve(target);
+      target.classList.add('arrived');
       target.animate([{opacity:0,transform:'translateY(25px)'},{opacity:1,transform:'none'}],
         {duration:650,easing:'cubic-bezier(.16,1,.3,1)'});
     });
   },{threshold:.08});
-  document.querySelectorAll('.gallery article,.timeline li,.skills article,.panel .heading').forEach(el=>once.observe(el));
+  document.querySelectorAll('.gallery article,.timeline li,.skills article,.measurements article,.panel .heading').forEach(el=>once.observe(el));
 }
