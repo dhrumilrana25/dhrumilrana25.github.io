@@ -20,10 +20,40 @@ document.addEventListener('keydown', e => {
     menu.focus();
   }
 });
+// Highlight the section crossing the reading line below the header.
+if ('IntersectionObserver' in window) {
+  const sections=new Map([...nav.querySelectorAll('a')].map(a=>[get(a.hash),a]));
+  const active=new IntersectionObserver(entries=>{
+    for (const {target,isIntersecting} of entries) {
+      if (isIntersecting) sections.get(target).setAttribute('aria-current','location');
+      else sections.get(target).removeAttribute('aria-current');
+    }
+  },{rootMargin:'-24% 0px -75% 0px'});
+  sections.forEach((_,el)=>active.observe(el));
+}
 const central = new Intl.DateTimeFormat('en-US', {timeZone:'America/Chicago',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
 function clock() { get('time').textContent = central.format(new Date()); }
 clock();
 setInterval(clock, 15000);
+
+const copyEmail = get('#copy-email'), copyStatus = get('#copied');
+let clearCopyStatus;
+copyEmail.hidden = false;
+copyEmail.onclick = async () => {
+  const address = get('.email');
+  try {
+    await navigator.clipboard.writeText(address.textContent.trim());
+    copyStatus.textContent='Email copied';
+  } catch {
+    const range=document.createRange(), selection=window.getSelection();
+    range.selectNodeContents(address.firstChild);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    copyStatus.textContent='Email selected. Copy it from the page.';
+  }
+  clearTimeout(clearCopyStatus);
+  clearCopyStatus=setTimeout(()=>{copyStatus.textContent=''},3000);
+};
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const canvas = get('canvas'), poster = get('.object img'), caption = get('figcaption');
@@ -67,7 +97,51 @@ const cues=[
 ];
 const lab=get('.lab'), primary=get('.step'), alternate=get('.alt'), reset=get('.reset');
 const buttons = document.querySelectorAll('[data-scene]');
+// Attach the two annotations to the same world coordinates as the WebGL geometry.
+const callouts = [...document.querySelectorAll('.leaders g')].map(group => ({
+  label: group.querySelector('text'), dot: group.querySelector('circle'), line: group.querySelector('path')
+}));
+const componentNames=[
+  [['Verified fact','Corrected fact','Recall cleared'],'Message history'],
+  [['Approval gate','Approved draft','Access denied'],'AI client'],
+  [['Receipt check','Retry blocked','Awaiting receipt'],'Job queue']
+];
+function trackParts(pitch,yaw,roll,t,zoom,reveal,held,detail) {
+  const turn=(u,v,a)=>[u*Math.cos(a)-v*Math.sin(a),u*Math.sin(a)+v*Math.cos(a)];
+  function point(i,x,y,z) {
+    [x,z]=turn(x,z,yaw);
+    [y,z]=turn(y,z,pitch);
+    [x,y]=turn(x,y,roll);
+    const unit=300*zoom/(1-.024*z), part=callouts[i];
+    const cx=(300+unit*x).toFixed(1),cy=(300-unit*y).toFixed(1);
+    if (part.x===cx && part.y===cy) return;
+    part.x=cx; part.y=cy;
+    part.dot.setAttribute('cx',cx);
+    part.dot.setAttribute('cy',cy);
+    part.line.setAttribute('d','M'+cx+' '+cy+(i?' 163 530H12':' 396 60H570'));
+  }
+  if (scene===0) {
+    const lift=.065*Math.sin(t*1.28)+.48*reveal+.78*detail;
+    point(0,0,1.94+lift-.45*(.72+lift)*held,.06);
+    point(1,-1.84,-1.58-lift,.86);
+  } else if (scene===1) {
+    point(0,0,1.19,.38);
+    point(1,-2.54*(1+.12*reveal+.105*detail),.52+.08*Math.sin(t*1.6+7),0);
+  } else {
+    point(0,.84,1.835,0);
+    point(1,-1.46,-.315,.77);
+  }
+}
+
+
 function updateExample(focus=false) {
+  const [top,bottom]=componentNames[scene];
+  callouts[0].label.textContent=top[step];
+  callouts[1].label.textContent=bottom;
+  if (canvas.hidden) {
+    const [p,y,z,t]=systems[scene].camera;
+    trackParts(p,y,scene===0?-.055:0,t,z,0,0,0);
+  }
   const state=systems[scene].steps[step];
   get('.model-no').textContent='0'+(scene+1)+' / 03';
   get('#system-name').textContent=heads[scene];
@@ -119,6 +193,8 @@ buttons.forEach(b=>b.onclick=()=>{
 });
 get('.system-nav').hidden=caption.hidden=lab.hidden=false;
 function fromHash() {
+  const target=document.getElementById(location.hash.slice(1));
+  if (target && target.matches('details')) target.open=true;
   const id=systems.findIndex(s=>'#'+s.id===location.hash);
   if(id>=0) {
     choose(id);
@@ -140,10 +216,11 @@ function startViewer() {
     const [x,y,s,offset] = systems[scene].camera;
     const reveal=playing && !reduce.matches ? Math.pow(Math.max(0,1-elapsed/1.08),3) : 0;
     const distance=1-.13*reveal-.14*detail;
-    draw(scene, x+pitch+.036*Math.sin(elapsed*.55)-.15*detail,
-      y+yaw+.195*Math.sin(elapsed*.31)-.40*reveal+.13*detail,
-      (scene===0?-.055:0)+.015*Math.sin(elapsed*.53),
-      elapsed+offset, s*distance, reveal,opened,held,detail);
+    const tilt=x+pitch+.036*Math.sin(elapsed*.55)-.15*detail;
+    const orbit=y+yaw+.195*Math.sin(elapsed*.31)-.40*reveal+.13*detail;
+    const roll=(scene===0?-.055:0)+.015*Math.sin(elapsed*.53);
+    draw(scene,tilt,orbit,roll,elapsed+offset,s*distance,reveal,opened,held,detail);
+    trackParts(tilt,orbit,roll,elapsed+offset,s*distance,reveal,held,detail);
   };
   function tick(now) {
     frame=0;
@@ -266,7 +343,8 @@ function startViewer() {
 function fallback() {
   poster.hidden = false;
   canvas.hidden = motion.hidden = expand.hidden = get('.readout').hidden = get('.hint').hidden = true;
-  changeModel=()=>{};
+  changeModel=requestDraw=()=>{};
+  updateExample();
   document.querySelectorAll('.inspect').forEach(a=>a.firstChild.textContent='View diagram ');
 }
 try { startViewer(); } catch { fallback(); }
@@ -283,5 +361,5 @@ if (!reduce.matches && 'IntersectionObserver' in window && Element.prototype.ani
         {duration:650,easing:'cubic-bezier(.16,1,.3,1)'});
     });
   },{threshold:.08});
-  document.querySelectorAll('.gallery article,.timeline li,.skills article,.measurements article,.panel .heading').forEach(el=>once.observe(el));
+  document.querySelectorAll('.gallery article,.timeline > li,.skills article,.measurements article,.panel .heading').forEach(el=>once.observe(el));
 }

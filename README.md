@@ -2,9 +2,9 @@
 
 # Dhrumil Rana · Portfolio
 
-[Visit the site](https://dhrumilrana25.github.io/) · [Production work](https://dhrumilrana25.github.io/#work) · [Projects](https://dhrumilrana25.github.io/#projects) · [GitHub profile](https://github.com/dhrumilrana25/dhrumilrana25)
+[Visit the site](https://dhrumilrana25.github.io/) · [Experience](https://dhrumilrana25.github.io/#experience) · [Résumé](https://dhrumilrana25.github.io/Dhrumil_Resume.pdf?v=20261223) · [Production work](https://dhrumilrana25.github.io/#work) · [Projects](https://dhrumilrana25.github.io/#projects) · [GitHub profile](https://github.com/dhrumilrana25/dhrumilrana25)
 
-I’m a Founding Engineer at NovaChatAI. I built this site to show how I approach three decisions that come up in conversational AI. Each interactive example uses fictional data and runs locally in the browser.
+I’m a Founding Engineer at NovaChatAI. Previously, I worked on data platforms at Databricks and support automation at Accenture. I built this site to show how I approach three decisions that come up in conversational AI. Each interactive example uses fictional data and runs locally in the browser.
 
 | Model | What to try | What it illustrates |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ I’m a Founding Engineer at NovaChatAI. I built this site to show how I approac
 
 Drag a model or focus it and use the arrow keys. **Home** restores the original view. Use the layers control to expand the model. Correcting a fact, approving an MCP request or holding a retry changes the corresponding 3D scene. Pause stops automatic motion and keeps manual rotation available.
 
-I built the geometry and shaders in WebGL. Each scene loads on first use, limits the drawing resolution and pauses offscreen. Reduced motion starts paused. Each model has a local still image for browsers without WebGL. All three explanations remain readable without JavaScript.
+I built the geometry and shaders in WebGL. The labels follow the same 3D coordinates as the parts they describe. Each scene loads on first use, limits the drawing resolution and pauses offscreen. Reduced motion starts paused. Each model has a local still image for browsers without WebGL. All three explanations remain readable without JavaScript.
 
 ## Run locally
 
@@ -38,7 +38,7 @@ Open [localhost on port 8000](http://127.0.0.1:8000/). No package install or bui
 | [style.css](style.css) | Responsive layout, typography, focus styles and motion preferences |
 | [sculpture.js](sculpture.js) | Model geometry, animation and WebGL shaders |
 | [site.js](site.js) | Sample scenarios, model controls, navigation and rendering lifecycle |
-| [assets](assets/) | Project illustrations, monogram, model stills, social preview and Inter fonts under the [SIL Open Font License](assets/OFL.txt) |
+| [assets](assets/) | Project illustrations, monogram, model stills, social preview and locally hosted [Inter](assets/OFL.txt) and [Manrope](assets/manrope-OFL.txt) fonts |
 
 ## Release checks
 
