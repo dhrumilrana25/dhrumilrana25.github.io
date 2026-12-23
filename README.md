@@ -1,16 +1,22 @@
-[![Dhrumil Rana · AI Systems Engineer](assets/cover.jpg)](https://dhrumilrana25.github.io/)
+[![Dhrumil Rana · Founding Engineer at NovaChatAI](assets/cover.jpg)](https://dhrumilrana25.github.io/)
 
 # Dhrumil Rana · Portfolio
 
 [Visit the site](https://dhrumilrana25.github.io/) · [Production work](https://dhrumilrana25.github.io/#work) · [Projects](https://dhrumilrana25.github.io/#projects) · [GitHub profile](https://github.com/dhrumilrana25/dhrumilrana25)
 
-A static portfolio about the systems behind conversational AI. The interactive sculpture is a small WebGL renderer built for this page. The content, project links and documents work independently of the renderer.
+I’m a Founding Engineer at NovaChatAI. I built this site to show how I approach three decisions that come up in conversational AI. Each interactive example uses fictional data and runs locally in the browser.
 
-## Explore the model
+| Model | What to try | What it illustrates |
+| --- | --- | --- |
+| [Conversation memory](https://dhrumilrana25.github.io/#memory) | Correct a name, then ask the system to forget it. | Source messages, semantic search and verification against the current record |
+| [MCP server](https://dhrumilrana25.github.io/#mcp) | Approve or decline a proposed draft. | The point where a tool request needs permission and human review |
+| [Message delivery](https://dhrumilrana25.github.io/#delivery) | Simulate a missing receipt, then check again. | Why a worker checks for confirmation before repeating a send |
 
-Drag the sculpture or focus it and use the arrow keys. **Home** restores the viewing angle. The controls beneath the model switch between a trefoil, a figure eight and a rosette. Pause holds the model still while keeping manual rotation available.
+## Explore the models
 
-The renderer sweeps a rounded cross section along each curve and shades the surface with ribbed reflections. It builds each mesh on first use, caps the drawing resolution and stops the animation outside the viewport. Reduced motion starts paused. A local still takes over when WebGL is unavailable.
+Drag a model or focus it and use the arrow keys. **Home** restores the original view. The selector and the examples stay in sync. Pause stops automatic motion and keeps manual rotation available.
+
+I built the geometry and shaders in WebGL. Each scene loads on first use, limits the drawing resolution and pauses offscreen. Reduced motion starts paused. Each model has a local still image for browsers without WebGL. All three explanations remain readable without JavaScript.
 
 ## Run locally
 
@@ -26,10 +32,10 @@ Open [localhost on port 8000](http://127.0.0.1:8000/). No package install or bui
 | --- | --- |
 | [index.html](index.html) | Work history, project copy, document links and sharing metadata |
 | [style.css](style.css) | Responsive layout, typography, focus styles and motion preferences |
-| [sculpture.js](sculpture.js) | Parametric curves, mesh generation and shaders |
-| [site.js](site.js) | Navigation, local time in Texas, model controls and rendering lifecycle |
-| [assets](assets/) | Project illustrations, monogram, poster, social preview and Inter fonts under the [SIL Open Font License](assets/OFL.txt) |
+| [sculpture.js](sculpture.js) | Model geometry, animation and WebGL shaders |
+| [site.js](site.js) | Sample scenarios, model controls, navigation and rendering lifecycle |
+| [assets](assets/) | Project illustrations, monogram, model stills, social preview and Inter fonts under the [SIL Open Font License](assets/OFL.txt) |
 
 ## Release checks
 
-GitHub Pages publishes the root of `main`. Before publishing, try the mobile menu, open each case study, cycle through all three sculptures and check the still image with JavaScript disabled. Verify both the [résumé](Dhrumil_Resume.pdf) and [link prediction paper](Link_Prediction_Embeddings.pdf) after deployment.
+GitHub Pages publishes the root of `main`. Before publishing, try the mobile menu, open each case study, cycle through all three models and check the still image with JavaScript disabled. Verify both the [résumé](Dhrumil_Resume.pdf) and [link prediction paper](Link_Prediction_Embeddings.pdf) after deployment.
